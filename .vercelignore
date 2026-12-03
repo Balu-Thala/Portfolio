@@ -1,0 +1,13 @@
+node_modules
+.git
+.vercel
+.dist
+/dist
+Balaji_Resume (1).pdf
+3W5A6404.JPG
+3W5A7383.JPG
+3W5A6404-orientation.png
+3W5A7383-orientation.png
+public/images/*-preview.png
+public/images/profile-formal.jpg
+public/images/profile-casual.jpg
