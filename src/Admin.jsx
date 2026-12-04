@@ -51,7 +51,7 @@ export default function AdminPage() {
     try {
       await upload('resume/current.pdf', file, {
         access: 'public', handleUploadUrl: '/api/resume?action=upload',
-        contentType: 'application/pdf', addRandomSuffix: false, allowOverwrite: true,
+        contentType: 'application/pdf',
       });
       setCurrent(file.name); setFile(null); if (input.current) input.current.value = '';
       setMessage('Résumé updated. Recruiters will now get the new PDF.');
