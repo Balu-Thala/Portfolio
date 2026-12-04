@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, BriefcaseBusiness, GraduationCap, Layers3, Menu, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, BriefcaseBusiness, FileDown, GraduationCap, Layers3, Menu, Sparkles, X } from 'lucide-react';
 import './style.css';
 
 const links = [['About','about'],['Experience','experience'],['Skills','skills'],['Interests','interests'],['Contact','contact']];
@@ -49,7 +49,7 @@ function App(){
     <header className={`nav-shell ${scrolled?'nav-scrolled':''}`}>
       <a href="#home" className="brand" onClick={close}><span className="brand-mark">B<span>.</span></span><span className="brand-name">BALAJI TC<small>MY PERSONAL LEDGER</small></span></a>
       <button className="menu-toggle" aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
-      <nav className={menu?'nav-links open':'nav-links'}>{links.map(([label,id])=><a key={id} href={`#${id}`} className={active===id?'active':''} onClick={close}>{label}</a>)}<a className="nav-cta" href="#contact" onClick={close}>Let’s talk <ArrowUpRight size={14}/></a></nav>
+      <nav className={menu?'nav-links open':'nav-links'}>{links.map(([label,id])=><a key={id} href={`#${id}`} className={active===id?'active':''} onClick={close}>{label}</a>)}<a className="nav-resume" href="/api/resume?download=1"><FileDown size={15}/> Résumé</a><a className="nav-cta" href="#contact" onClick={close}>Let’s talk <ArrowUpRight size={14}/></a></nav>
     </header>
     <main>
       <section id="home" className="hero section-wrap ledger-cover">
@@ -59,7 +59,7 @@ function App(){
           <motion.h1 initial={{opacity:0,y:28}} animate={{opacity:1,y:0}} transition={{delay:.38,duration:.85,ease:[.22,1,.36,1]}}>Understanding<br/><em>Markets.</em><br/>Exploring<br/><em>Opportunities.</em></motion.h1>
           <motion.div className="hero-bottom" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:.62,duration:.7}}>
             <div><div className="hero-name">BALAJI TC <span>— Bengaluru, IN</span></div><p>BBA student passionate about financial markets, investment research and the evolving world of finance.</p><div className="opening-entry"><span>OPENING ENTRY</span><i/>A record of what I’ve done, what I’m learning, and where I hope to grow.</div></div>
-            <div className="hero-actions"><Magnetic className="button button-primary" href="#about">Explore my journey <ArrowDownRight size={16}/></Magnetic><Magnetic className="button button-quiet" href="#contact">Get in touch <ArrowUpRight size={15}/></Magnetic></div>
+            <div className="hero-actions"><Magnetic className="button button-primary" href="#about">Explore my journey <ArrowDownRight size={16}/></Magnetic><Magnetic className="button button-quiet" href="/api/resume?download=1"><FileDown size={15}/> Download résumé</Magnetic></div>
           </motion.div>
         </div>
         <motion.div className="hero-visual" style={{y:portraitY}} initial={{opacity:0,x:30,scale:.985}} animate={{opacity:1,x:0,scale:1}} transition={{delay:.45,duration:1,ease:[.22,1,.36,1]}}>
@@ -121,4 +121,9 @@ function App(){
   </>
 }
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);
+const isAdminPage = window.location.pathname.replace(/\/$/, '') === '/admin';
+if (isAdminPage) {
+  import('./Admin.jsx').then(({ default: AdminPage }) => createRoot(document.getElementById('root')).render(<React.StrictMode><AdminPage/></React.StrictMode>));
+} else {
+  createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);
+}
