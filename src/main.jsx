@@ -32,8 +32,38 @@ function Magnetic({children, className='', ...props}) {
   const reset=()=>{if(ref.current)ref.current.style.transform='translate(0,0)'};
   return <a ref={ref} className={className} onMouseMove={move} onMouseLeave={reset} {...props}>{children}</a>
 }
+function shouldPlayOpening() {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try { return window.localStorage.getItem('ledger-opening-seen') !== 'yes'; } catch { return true; }
+}
+function LedgerOpening({onFinish}) {
+  return <div className="opening-screen" role="dialog" aria-modal="true" aria-label="Opening Balaji's personal ledger" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='opening-screen-out')onFinish()}}>
+    <div className="opening-atmosphere opening-atmosphere-a"/><div className="opening-atmosphere opening-atmosphere-b"/>
+    <div className="opening-topline"><a className="opening-wordmark" href="#home">B<span>.</span> <small>PERSONAL LEDGER</small></a><span className="opening-edition">BENGALURU · INDIA <i/> EDITION 01</span></div>
+    <button className="opening-skip" type="button" onClick={onFinish}>SKIP INTRO <span>↗</span></button>
+    <div className="opening-center">
+      <div className="opening-signal opening-signal-left"><span>INTEREST</span><b>FINANCE</b><i/><span>ENTRY 001</span></div>
+      <div className="opening-book-wrap">
+        <div className="opening-book-shadow"/>
+        <div className="opening-book">
+          <div className="opening-spread">
+            <div className="opening-page opening-page-left"><span className="opening-page-label">OPENING ENTRY · 01</span><h2>Curiosity<br/><em>compounds.</em></h2><div className="opening-ledger-rows"><span><i/> MARKETS</span><b>01</b><span><i/> RESEARCH</span><b>02</b><span><i/> GROWTH</span><b>03</b></div><small>A student’s record in progress</small></div>
+            <div className="opening-page opening-page-right"><div className="opening-chart-label"><span>LEARNING CURVE</span><b>↑</b></div><svg className="opening-chart" viewBox="0 0 360 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chartGlow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a3d9b1" stopOpacity=".27"/><stop offset="1" stopColor="#a3d9b1" stopOpacity="0"/></linearGradient></defs><path className="chart-area" d="M0 155 C25 151 37 132 59 138 S86 153 104 126 S135 119 151 128 S174 102 195 108 S223 120 241 81 S268 91 283 74 S311 68 328 45 S347 52 360 20 L360 190 L0 190Z"/><path className="chart-line" d="M0 155 C25 151 37 132 59 138 S86 153 104 126 S135 119 151 128 S174 102 195 108 S223 120 241 81 S268 91 283 74 S311 68 328 45 S347 52 360 20"/></svg><div className="opening-chart-foot"><span>KNOWLEDGE</span><span>IN MOTION</span></div><span className="opening-chart-point"/></div>
+          </div>
+          <div className="opening-cover opening-cover-left"><div className="opening-cover-art"><span className="opening-cover-micro">THE CAREER JOURNAL · VOL. 01</span><span className="opening-monogram">B<span>.</span></span><span className="opening-cover-title">PERSONAL<br/><em>LEDGER</em></span><span className="opening-cover-bottom">FINANCE · EXPERIENCE · WHAT’S NEXT</span></div></div>
+          <div className="opening-cover opening-cover-right"><div className="opening-cover-art opening-cover-art-right"><span className="opening-cover-micro">A LIVING RECORD</span><span className="opening-ring">01</span><span className="opening-cover-title">BALAJI<br/><em>TC</em></span><span className="opening-cover-bottom">OPENING SOON</span></div></div>
+          <div className="opening-spine"/>
+        </div>
+      </div>
+      <div className="opening-signal opening-signal-right"><span>AREAS OF FOCUS</span><b>01—03</b><i/><span>LEARNING IN MOTION</span></div>
+    </div>
+    <div className="opening-bottomline"><span><i/> RECORDING AN OPENING ENTRY</span><span>FINANCE · CURIOSITY · GROWTH</span><span>SCROLL TO EXPLORE ↓</span></div>
+    <div className="opening-progress"><i/></div>
+  </div>
+}
 function App(){
   const [active,setActive]=useState('home'),[menu,setMenu]=useState(false),[scrolled,setScrolled]=useState(false);
+  const [opening,setOpening]=useState(shouldPlayOpening);
   const reduce=useReducedMotion();
   const {scrollY}=useScroll();
   const portraitY=useTransform(scrollY,[0,900],[0,reduce?0:75]);
@@ -43,8 +73,20 @@ function App(){
     const onScroll=()=>setScrolled(window.scrollY>32); window.addEventListener('scroll',onScroll,{passive:true});
     return()=>{obs.disconnect();window.removeEventListener('scroll',onScroll)};
   },[]);
+  useEffect(()=>{
+    if(!opening)return;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const safetyTimer=window.setTimeout(()=>{
+      try{window.localStorage.setItem('ledger-opening-seen','yes')}catch{}
+      setOpening(false);
+    },4200);
+    return()=>{window.clearTimeout(safetyTimer);document.body.style.overflow=previousOverflow};
+  },[opening]);
+  const finishOpening=()=>{try{window.localStorage.setItem('ledger-opening-seen','yes')}catch{};setOpening(false)};
   const close=()=>setMenu(false);
   return <>
+    {opening&&<LedgerOpening onFinish={finishOpening}/>}
     <div className="grain" aria-hidden="true"/><div className="ambient ambient-one"/><div className="ambient ambient-two"/>
     <header className={`nav-shell ${scrolled?'nav-scrolled':''}`}>
       <a href="#home" className="brand" onClick={close}><span className="brand-mark">B<span>.</span></span><span className="brand-name">BALAJI TC<small>MY PERSONAL LEDGER</small></span></a>
